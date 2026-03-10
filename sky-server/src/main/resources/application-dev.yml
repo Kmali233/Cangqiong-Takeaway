@@ -6,3 +6,11 @@ sky:
     database: sky_take_out
     username: root
     password: 1234
+  alioss:
+    endpoint: oss-cn-beijing.aliyuncs.com
+    access-key: LTAI5tFNLFJKJN5U19XuTmw1
+    secret-key: 0WoYzBCmOyURdi4z03bD4pmoDKW9Rs
+    bucket-name: kemali-sky-take-out
+
+
+

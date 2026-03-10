@@ -6,14 +6,17 @@ import com.aliyun.oss.OSSClientBuilder;
 import com.aliyun.oss.OSSException;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import java.io.ByteArrayInputStream;
 
 @Data
 @AllArgsConstructor
 @Slf4j
+@NoArgsConstructor
 public class AliOssUtil {
 
+    // 对应yml的配置应该是 access-key-id
     private String endpoint;
     private String accessKeyId;
     private String accessKeySecret;
