@@ -40,9 +40,24 @@ public interface DishMapper {
      */
     public Page<DishVO> pageQuery(DishPageQueryDTO dishPageQueryDTO);
 
+    /**
+     * 批量插入菜品数据
+     * @param id
+     */
     @Delete("delete from sky_take_out.dish where id = #{id}")
     void delete(Long id);
 
+    /**
+     * 根据id查询菜品
+     * @param id
+     * @return
+     */
     @Select("select * from sky_take_out.dish where id = #{id}")
     Dish getByID(Long id);
+
+    /**
+     * 修改菜品数据
+     * @param dish
+     */
+    void update(Dish dish);
 }

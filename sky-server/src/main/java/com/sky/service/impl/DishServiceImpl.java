@@ -95,4 +95,45 @@ public class DishServiceImpl implements DishService {
         }
 
     }
+
+    @Override
+    public void update(DishDTO dishDTO) {
+        // 创建菜品对象
+        Dish dish = new Dish();
+        BeanUtils.copyProperties(dishDTO, dish);
+        dish.setUpdateTime(LocalDateTime.now());
+        dish.setUpdateUser(BaseContext.getCurrentId());
+        // 修改菜品数据
+        dishMapper.update(dish);
+
+        // 删除原有的口味数据
+        Long id = dishDTO.getId();
+        dishFlavorMapper.deleteByDishIds(id);
+
+        // 添加新的口味数据
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        if (flavors != null && flavors.size() > 0){
+            for(DishFlavor flavor : flavors){
+                flavor.setDishId(id);
+            }
+            dishFlavorMapper.insertBatch(flavors);
+        }
+    }
+
+    @Override
+    public DishVO getById(Long id) {
+        // 查询菜品数据
+        Dish dish = dishMapper.getByID(id);
+        DishVO dishVO = new DishVO();
+        // 拷贝
+        BeanUtils.copyProperties(dish, dishVO);
+
+        // 设置分类名称（不用了,前端可以自动从缓存获取）
+
+        // 查询口味数据
+        List<DishFlavor> dishflavor = dishFlavorMapper.getByDishId(id);
+        dishVO.setFlavors(dishflavor);
+
+        return dishVO;
+    }
 }
