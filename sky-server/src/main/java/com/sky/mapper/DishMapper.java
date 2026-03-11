@@ -1,8 +1,12 @@
 package com.sky.mapper;
 
+import com.github.pagehelper.Page;
 import com.sky.dto.DishDTO;
+import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.entity.DishFlavor;
+import com.sky.result.PageResult;
+import com.sky.vo.DishVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -10,6 +14,8 @@ import java.util.List;
 
 @Mapper
 public interface DishMapper {
+
+
 
     /**
      * 根据分类id查询菜品数量
@@ -31,4 +37,13 @@ public interface DishMapper {
      * @param flavors
      */
     public void insertBatch(List<DishFlavor> flavors);
+
+
+    /**
+     * 菜品分页查询
+     * @param dishPageQueryDTO
+     * @return
+     */
+    public Page<DishVO> pageQuery(DishPageQueryDTO dishPageQueryDTO);
+
 }

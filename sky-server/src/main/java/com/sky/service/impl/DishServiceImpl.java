@@ -1,15 +1,19 @@
 package com.sky.service.impl;
 
+import com.github.pagehelper.PageHelper;
 import com.sky.context.BaseContext;
 import com.sky.dto.DishDTO;
+import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.entity.DishFlavor;
 import com.sky.mapper.DishMapper;
+import com.sky.result.PageResult;
 import com.sky.service.DishService;
+import com.sky.vo.DishVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import com.github.pagehelper.Page;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -44,5 +48,15 @@ public class DishServiceImpl implements DishService {
             //向口味表插入n条数据
             dishMapper.insertBatch(flavors);
         }
+    }
+
+    @Override
+    public PageResult pageQuery(DishPageQueryDTO dishPageQueryDTO) {
+        PageHelper.startPage(dishPageQueryDTO.getPage(),dishPageQueryDTO.getPageSize());
+        // 调用mapper分页查询拿到数据Page
+        Page<DishVO> page = dishMapper.pageQuery(dishPageQueryDTO);
+        // 封装成PageResult,里面只包括总数和数据 并返回
+        return new PageResult(page.getTotal(), page.getResult());
+
     }
 }
