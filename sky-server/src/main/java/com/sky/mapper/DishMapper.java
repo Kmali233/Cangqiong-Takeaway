@@ -7,6 +7,7 @@ import com.sky.entity.Dish;
 import com.sky.entity.DishFlavor;
 import com.sky.result.PageResult;
 import com.sky.vo.DishVO;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -33,17 +34,15 @@ public interface DishMapper {
     void save(Dish dish);
 
     /**
-     * 批量插入口味数据
-     * @param flavors
-     */
-    public void insertBatch(List<DishFlavor> flavors);
-
-
-    /**
      * 菜品分页查询
      * @param dishPageQueryDTO
      * @return
      */
     public Page<DishVO> pageQuery(DishPageQueryDTO dishPageQueryDTO);
 
+    @Delete("delete from sky_take_out.dish where id = #{id}")
+    void delete(Long id);
+
+    @Select("select * from sky_take_out.dish where id = #{id}")
+    Dish getByID(Long id);
 }

@@ -12,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/admin/dish")
 @Api("菜品相关接口")
@@ -41,5 +43,12 @@ public class DishController {
     }
 
 
+    @DeleteMapping
+    @ApiOperation("删除菜品")
+    public Result delete(@RequestParam("ids") List<Long> ids){
+        log.info("删除菜品：{}", ids);
+        dishService.delete(ids);
+        return Result.success();
+    }
 
 }
