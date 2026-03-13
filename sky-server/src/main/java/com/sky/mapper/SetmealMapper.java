@@ -4,8 +4,11 @@ import com.github.pagehelper.Page;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 @Mapper
 public interface SetmealMapper {
@@ -21,4 +24,14 @@ public interface SetmealMapper {
     void save_setmeal(Setmeal setmeal);
 
     Page<Setmeal> page(SetmealPageQueryDTO setmealPageQueryDTO);
+
+    @Select("select status from sky_take_out.setmeal where id = #{id}")
+    Integer getStatusById(Long id);
+
+    @Delete("delete from sky_take_out.setmeal where id = (#{id})")
+    void deletesetmeal(Long id);
+
+    @Select("select category_id from sky_take_out.setmeal where id = #{id}")
+    Long getcategory_id(Long id);
+
 }

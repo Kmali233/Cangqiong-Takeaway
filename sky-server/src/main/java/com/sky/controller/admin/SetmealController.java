@@ -12,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Api("套餐管理")
 @RestController
 @RequestMapping("/admin/setmeal")
@@ -37,6 +39,14 @@ public class SetmealController {
                 setmealPageQueryDTO.getPage(),setmealPageQueryDTO.getPageSize(),setmealPageQueryDTO.getName());
         PageResult pageResult =setmealService.page(setmealPageQueryDTO);
         return Result.success(pageResult);
+    }
+
+    @DeleteMapping
+    @ApiOperation("批量删除套餐")
+    public Result delete(@RequestParam List<Long> ids){
+        log.info("批量删除套餐，ids：{}", ids);
+        setmealService.delete(ids);
+        return Result.success();
     }
 
 }

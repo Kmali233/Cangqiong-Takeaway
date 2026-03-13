@@ -42,6 +42,12 @@ public class SetmealServiceImpl implements SetmealService {
         setmealMapper.save_setmeal(setmeal);
         // 把数据中的套餐菜品关系分离出来
         List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
+        // 把套餐ID添加到关系表
+        Long category_id = setmealDTO.getCategoryId();
+        for(SetmealDish setmealDish : setmealDishes){
+            setmealDish.setSetmealId(category_id);
+        }
+
         // 插入套餐菜品关系
         setmealDishMapper.save_setmeal(setmealDishes);
 
@@ -54,6 +60,26 @@ public class SetmealServiceImpl implements SetmealService {
         Page<Setmeal> page = setmealMapper.page(setmealPageQueryDTO);
 
         return new PageResult(page.getTotal(), page.getResult());
+    }
+
+    @Override
+    @Transactional
+    public void delete(List<Long> ids) {
+
+        for(Long id : ids){
+            // 获取套餐状态
+            Integer status = setmealMapper.getStatusById(id);
+            if(status == 1){
+                throw new RuntimeException("当前状态为起售状态，不能删除");
+            }
+            Long category_id =setmealMapper.getcategory_id(id);
+            // 删除套餐
+            setmealMapper.deletesetmeal(id);
+            // 删除套餐里关联的菜品
+            setmealDishMapper.deletesetmealDish(category_id);
+
+        }
+
     }
 
 
