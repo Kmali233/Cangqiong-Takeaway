@@ -1,11 +1,15 @@
 package com.sky.service.impl;
 
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.sky.context.BaseContext;
 import com.sky.dto.SetmealDTO;
+import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
+import com.sky.result.PageResult;
 import com.sky.service.DishService;
 import com.sky.service.SetmealService;
 import org.springframework.beans.BeanUtils;
@@ -41,7 +45,16 @@ public class SetmealServiceImpl implements SetmealService {
         // 插入套餐菜品关系
         setmealDishMapper.save_setmeal(setmealDishes);
 
-
-        // 还差测试
     }
+
+    @Override
+    public PageResult page(SetmealPageQueryDTO setmealPageQueryDTO) {
+        PageHelper.startPage(setmealPageQueryDTO.getPage(), setmealPageQueryDTO.getPageSize());
+
+        Page<Setmeal> page = setmealMapper.page(setmealPageQueryDTO);
+
+        return new PageResult(page.getTotal(), page.getResult());
+    }
+
+
 }
