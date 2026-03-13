@@ -22,6 +22,10 @@ public interface SetmealMapper {
     @Select("select count(id) from sky_take_out.setmeal where category_id = #{categoryId}")
     Integer countByCategoryId(Long id);
 
+    /**
+     * 新增套餐
+     * @param setmeal
+     */
     void save_setmeal(Setmeal setmeal);
 
     Page<Setmeal> page(SetmealPageQueryDTO setmealPageQueryDTO);
@@ -37,4 +41,7 @@ public interface SetmealMapper {
 
 
     void update(Setmeal setmeal);
+
+    @Update("update sky_take_out.setmeal set status = #{status} where id = #{id}")
+    void startOrStop(Integer status, Long id);
 }

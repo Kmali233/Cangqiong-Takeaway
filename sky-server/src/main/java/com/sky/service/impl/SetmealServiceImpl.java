@@ -7,6 +7,7 @@ import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
+import com.sky.exception.DeletionNotAllowedException;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
@@ -71,7 +72,7 @@ public class SetmealServiceImpl implements SetmealService {
             // 获取套餐状态
             Integer status = setmealMapper.getStatusById(id);
             if(status == 1){
-                throw new RuntimeException("当前状态为起售状态，不能删除");
+                throw new DeletionNotAllowedException("当前状态为起售状态，不能删除");
             }
             // 删除套餐
             setmealMapper.deletesetmeal(id);
@@ -120,6 +121,12 @@ public class SetmealServiceImpl implements SetmealService {
         setmealVO.setSetmealDishes(setmealDishes);
 
         return setmealVO;
+    }
+
+    @Override
+    public void startOrStop(Integer status, Long id) {
+        setmealMapper.startOrStop(status,id);
+
     }
 
 

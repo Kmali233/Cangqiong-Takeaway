@@ -19,4 +19,6 @@ public interface SetmealService {
     void update(SetmealDTO setmealDTO);
 
     SetmealVO getById(Long id);
+
+    void startOrStop(Integer status, Long id);
 }
