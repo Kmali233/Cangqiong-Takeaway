@@ -136,4 +136,13 @@ public class DishServiceImpl implements DishService {
 
         return dishVO;
     }
+
+
+    @Override
+    public List<Dish> getlistBycategoryId(Long categoryId) {
+
+        List<Dish> list = dishMapper.getlistBycategoryId(categoryId);
+
+        return list;
+    }
 }

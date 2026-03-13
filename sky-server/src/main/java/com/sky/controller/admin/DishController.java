@@ -2,6 +2,7 @@ package com.sky.controller.admin;
 
 
 import com.sky.dto.DishDTO;
+import com.sky.entity.Dish;
 import com.sky.vo.DishVO;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.result.PageResult;
@@ -68,6 +69,14 @@ public class DishController {
         log.info("根据id查询菜品：{}", id);
         DishVO dishVO = dishService.getById(id);
         return Result.success(dishVO);
+    }
+
+    @GetMapping("/list")
+    @ApiOperation("根据分类id查询菜品")
+    public Result<List<Dish>> list(Long categoryId){
+        log.info("根据分类id查询菜品：{}", categoryId);
+        List<Dish> list = dishService.getlistBycategoryId(categoryId);
+        return Result.success(list);
     }
 
 }

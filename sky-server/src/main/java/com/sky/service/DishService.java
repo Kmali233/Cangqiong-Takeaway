@@ -29,4 +29,6 @@ public interface DishService {
     void update(DishDTO dishDTO);
 
     DishVO getById(Long id);
+
+    List<Dish> getlistBycategoryId(Long categoryId);
 }
