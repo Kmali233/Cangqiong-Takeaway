@@ -1,6 +1,7 @@
 package com.sky.mapper;
 
 import com.sky.dto.SetmealDTO;
+import com.sky.entity.Setmeal;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -15,5 +16,5 @@ public interface SetmealMapper {
     @Select("select count(id) from sky_take_out.setmeal where category_id = #{categoryId}")
     Integer countByCategoryId(Long id);
 
-    void save_setmealDTO(SetmealDTO setmealDTO);
+    void save_setmeal(Setmeal setmeal);
 }
