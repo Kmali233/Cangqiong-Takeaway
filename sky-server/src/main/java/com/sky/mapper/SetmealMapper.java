@@ -7,6 +7,7 @@ import com.sky.entity.Setmeal;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -31,7 +32,9 @@ public interface SetmealMapper {
     @Delete("delete from sky_take_out.setmeal where id = (#{id})")
     void deletesetmeal(Long id);
 
-    @Select("select category_id from sky_take_out.setmeal where id = #{id}")
-    Long getcategory_id(Long id);
+    @Select("select * from sky_take_out.setmeal where id = #{id}")
+    Setmeal getsetmealById(Long id);
 
+
+    void update(Setmeal setmeal);
 }

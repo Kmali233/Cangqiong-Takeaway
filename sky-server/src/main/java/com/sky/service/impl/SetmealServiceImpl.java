@@ -12,6 +12,7 @@ import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
 import com.sky.service.DishService;
 import com.sky.service.SetmealService;
+import com.sky.vo.SetmealVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -43,9 +44,9 @@ public class SetmealServiceImpl implements SetmealService {
         // 把数据中的套餐菜品关系分离出来
         List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
         // 把套餐ID添加到关系表
-        Long category_id = setmealDTO.getCategoryId();
+        Long id = setmeal.getId();
         for(SetmealDish setmealDish : setmealDishes){
-            setmealDish.setSetmealId(category_id);
+            setmealDish.setSetmealId(id);
         }
 
         // 插入套餐菜品关系
@@ -72,14 +73,53 @@ public class SetmealServiceImpl implements SetmealService {
             if(status == 1){
                 throw new RuntimeException("当前状态为起售状态，不能删除");
             }
-            Long category_id =setmealMapper.getcategory_id(id);
             // 删除套餐
             setmealMapper.deletesetmeal(id);
             // 删除套餐里关联的菜品
-            setmealDishMapper.deletesetmealDish(category_id);
-
+            setmealDishMapper.deletesetmealDish(id);
         }
 
+    }
+
+    @Override
+    @Transactional
+    public void update(SetmealDTO setmealDTO) {
+        // 改套餐信息
+        Setmeal setmeal = new Setmeal();
+        BeanUtils.copyProperties(setmealDTO, setmeal);
+        setmeal.setUpdateTime(LocalDateTime.now());
+        setmeal.setUpdateUser(BaseContext.getCurrentId());
+        setmealMapper.update(setmeal);
+
+        // 先删除原来的
+        setmealDishMapper.deletesetmealDish(setmeal.getId());
+
+        // 改套餐菜品关系的数据
+        List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
+
+        // 添加菜品关系的setmeal_id
+        for(SetmealDish setmealDish : setmealDishes){
+            setmealDish.setSetmealId(setmeal.getId());
+        }
+
+        // 再添加新的
+        setmealDishMapper.save_setmeal(setmealDishes);
+
+    }
+
+
+    @Override
+    public SetmealVO getById(Long id) {
+        // 根据id拿到套餐数据
+        Setmeal setmeal = setmealMapper.getsetmealById(id);
+        SetmealVO setmealVO = new SetmealVO();
+        BeanUtils.copyProperties(setmeal, setmealVO);
+        // 再拿到套数套餐和菜品关系数据
+        List<SetmealDish> setmealDishes =setmealDishMapper.getSetmealIdsBySetmealId(id);
+        // 把关系数据放到套餐VO中
+        setmealVO.setSetmealDishes(setmealDishes);
+
+        return setmealVO;
     }
 
 
