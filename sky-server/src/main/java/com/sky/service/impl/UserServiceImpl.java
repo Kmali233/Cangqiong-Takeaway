@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.sky.constant.MessageConstant;
 import com.sky.dto.UserLoginDTO;
+import com.sky.entity.Dish;
 import com.sky.entity.User;
 import com.sky.exception.BaseException;
 import com.sky.exception.LoginFailedException;
@@ -56,6 +57,18 @@ public class UserServiceImpl implements UserService {
         }
 
         return user;
+    }
+
+    /**
+     * 获取当前用户所收藏的菜品
+     * @param categoryId
+     * @return
+     */
+    @Override
+    public Dish getDishbyId(Long categoryId) {
+        Dish dish = userMapper.getDishbyId(categoryId);
+
+        return dish;
     }
 
 

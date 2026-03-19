@@ -2,6 +2,7 @@ package com.sky.controller.user;
 
 import com.sky.constant.JwtClaimsConstant;
 import com.sky.dto.UserLoginDTO;
+import com.sky.entity.Dish;
 import com.sky.entity.User;
 import com.sky.properties.JwtProperties;
 import com.sky.result.Result;
@@ -41,9 +42,9 @@ public class UserController {
         map.put(JwtClaimsConstant.USER_ID, user.getId()); // JwtClaimsConstant.EMP_ID 等价于 "userId" ,这是为了方便管理
 
         String token = JwtUtil.createJWT(
-                jwtProperties.getAdminSecretKey(),  // 密钥
-                jwtProperties.getAdminTtl(),        // 过期时间
-                map                                 // 令牌里的用户信息
+                jwtProperties.getUserSecretKey(),  // 密钥
+                jwtProperties.getUserTtl(),        // 过期时间
+                map                                // 令牌里的用户信息
         );
 
         UserLoginVO userLoginVO = UserLoginVO.builder()
@@ -54,4 +55,6 @@ public class UserController {
 
         return Result.success(userLoginVO);
     }
+
+
 }
