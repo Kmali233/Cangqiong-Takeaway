@@ -12,10 +12,13 @@ import com.sky.mapper.UserMapper;
 import com.sky.properties.WeChatProperties;
 import com.sky.service.UserService;
 import com.sky.utils.HttpClientUtil;
+import com.sky.vo.DishVO;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
@@ -91,5 +94,19 @@ public class UserServiceImpl implements UserService {
         String openid = jsonObject.getString("openid");
 
         return openid;
+    }
+
+
+    /**
+     * 根据分类id查询菜品
+     * @param categoryId
+     * @return
+     */
+    @Override
+    public List<DishVO> listById(Long categoryId) {
+
+        List<DishVO> list = userMapper.listById(categoryId);
+
+        return list;
     }
 }

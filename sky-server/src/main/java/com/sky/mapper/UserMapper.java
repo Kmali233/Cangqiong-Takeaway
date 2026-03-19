@@ -2,8 +2,11 @@ package com.sky.mapper;
 
 import com.sky.entity.Dish;
 import com.sky.entity.User;
+import com.sky.vo.DishVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 @Mapper
 public interface UserMapper {
@@ -24,4 +27,8 @@ public interface UserMapper {
 
     @Select("select * from dish where id = #{categoryId}")
     Dish getDishbyId(Long categoryId);
+
+
+    @Select("select * from dish where category_id = #{categoryId}")
+    List<DishVO> listById(Long categoryId);
 }

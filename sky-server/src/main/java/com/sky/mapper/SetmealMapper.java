@@ -4,6 +4,7 @@ import com.github.pagehelper.Page;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
+import com.sky.vo.SetmealVO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
@@ -44,4 +45,7 @@ public interface SetmealMapper {
 
     @Update("update sky_take_out.setmeal set status = #{status} where id = #{id}")
     void startOrStop(Integer status, Long id);
+
+    @Select("select * from sky_take_out.setmeal where category_id = #{categoryId}")
+    List<SetmealVO> getsetmealListById(Long categoryId);
 }

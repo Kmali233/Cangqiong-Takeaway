@@ -13,6 +13,7 @@ import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
 import com.sky.service.DishService;
 import com.sky.service.SetmealService;
+import com.sky.vo.DishItemVO;
 import com.sky.vo.SetmealVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -126,6 +127,26 @@ public class SetmealServiceImpl implements SetmealService {
     @Override
     public void startOrStop(Integer status, Long id) {
         setmealMapper.startOrStop(status,id);
+
+    }
+
+    @Override
+    public List<SetmealVO> listById(Long categoryId) {
+
+        List<SetmealVO> list = setmealMapper.getsetmealListById(categoryId);
+        return list;
+    }
+    /**
+     * 根据套餐id查询包含的菜品列表
+     * @param id
+     * @return
+     */
+    @Override
+    public List<DishItemVO> getDishbyId(Long id) {
+
+        List<DishItemVO> list = setmealDishMapper.getDishbyId(id);
+
+        return list;
 
     }
 

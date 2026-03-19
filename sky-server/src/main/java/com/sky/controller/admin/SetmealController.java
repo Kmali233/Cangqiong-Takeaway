@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @Api(tags = "套餐管理")
-@RestController
+@RestController("SetmealController")
 @RequestMapping("/admin/setmeal")
 @Slf4j
 public class SetmealController {
