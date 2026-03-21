@@ -22,13 +22,37 @@ public interface DishService {
      */
     public void saveWithFlavor(DishDTO dishDTO);
 
+    /**
+     * 菜品分页查询
+     * @param dishPageQueryDTO
+     * @return
+     */
     PageResult pageQuery(DishPageQueryDTO dishPageQueryDTO) ;
 
+    /**
+     * 删除菜品
+     * @param ids
+     */
     void delete(List<Long> ids);
 
+    /**
+     * 修改菜品
+     * @param dishDTO
+     */
     void update(DishDTO dishDTO);
-
+    /**
+     * 根据id查询菜品和对应的口味
+     * @param id
+     * @return
+     */
     DishVO getById(Long id);
 
+    /**
+     * 根据分类id查询菜品
+     * @param categoryId
+     * @return
+     */
     List<Dish> getlistBycategoryId(Long categoryId);
+
+    List<DishVO> listWithFlavor(Dish dish);
 }

@@ -22,6 +22,7 @@ import com.github.pagehelper.Page;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -144,5 +145,29 @@ public class DishServiceImpl implements DishService {
         List<Dish> list = dishMapper.getlistBycategoryId(categoryId);
 
         return list;
+    }
+
+    /**
+     * 根据分类id查询菜品选项
+     * @param dish
+     * @return
+     */
+    @Override
+    public List<DishVO> listWithFlavor(Dish dish) {
+        List<DishVO> dishVOList = new ArrayList<>();
+        // 拿到基本数据
+        List<Dish> dishes = dishMapper.getlistBycategoryId(dish.getCategoryId());
+        for (Dish d : dishes){
+            DishVO dishVO = new DishVO();
+            BeanUtils.copyProperties(d, dishVO);
+
+            //拿到关联的口味数据
+            List<DishFlavor> flavorList = dishFlavorMapper.getByDishId(d.getId());
+            dishVO.setFlavors(flavorList);
+            dishVOList.add(dishVO);
+        }
+
+
+        return dishVOList;
     }
 }
