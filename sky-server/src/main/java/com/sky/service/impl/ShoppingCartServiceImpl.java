@@ -12,6 +12,7 @@ import com.sky.service.ShoppingCartService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -38,7 +39,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         Long currentId = BaseContext.getCurrentId();
         shoppingCart.setUserId(currentId);
 
-        List<ShoppingCart> list = shoppingCartMapper.list(shoppingCart);
+        List<ShoppingCart> list = shoppingCartMapper.addShoppingCart(shoppingCart);
 
         //如果已经存在了，只需要将数量加一
         if(list != null && list.size() > 0){
@@ -68,4 +69,36 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         }
 
      }
+
+    @Override
+    public List<ShoppingCart> list() {
+        Long currentId = BaseContext.getCurrentId();
+        List<ShoppingCart> list = shoppingCartMapper.list(currentId);
+        return list;
+    }
+
+    @Override
+    public void clean() {
+        Long currentId = BaseContext.getCurrentId();
+        shoppingCartMapper.clean(currentId);
+    }
+
+    @Override
+    public void sub(ShoppingCartDTO shoppingCartDTO) {
+        Long currentId = BaseContext.getCurrentId();
+        ShoppingCart shoppingCart = new ShoppingCart();
+        BeanUtils.copyProperties(shoppingCartDTO,shoppingCart);
+        shoppingCart.setUserId(currentId);
+
+        ShoppingCart cartBYDishIdAndSetmealId = shoppingCartMapper.getCartBYDishIdAndSetmealId(shoppingCart);
+
+        cartBYDishIdAndSetmealId.setNumber(cartBYDishIdAndSetmealId.getNumber() - 1);
+        if (cartBYDishIdAndSetmealId.getNumber() < 1){
+            shoppingCartMapper.delete(cartBYDishIdAndSetmealId.getId());
+        }
+        shoppingCartMapper.updateNumberById(cartBYDishIdAndSetmealId);
+
+    }
+
+
 }
