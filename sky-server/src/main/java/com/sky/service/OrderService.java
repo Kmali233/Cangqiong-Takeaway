@@ -1,10 +1,15 @@
 package com.sky.service;
 
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
+import com.sky.entity.Orders;
+import com.sky.result.PageResult;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public interface OrderService {
@@ -30,4 +35,5 @@ public interface OrderService {
      */
     void paySuccess(String outTradeNo);
 
+    PageResult historyOrders(Integer page , Integer pageSize , Integer status);
 }

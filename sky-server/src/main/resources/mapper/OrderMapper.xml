@@ -45,4 +45,29 @@
         where id = #{id}
     </update>
 
+
+    <select id="getOrderlList" resultType="com.sky.entity.Orders">
+        select * from orders
+        <where>
+            <if test="phone != null and phone != ''">
+                and phone like '%${phone}%'
+            </if>
+            <if test="number != null and number != ''">
+                and number like '%${number}%'
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="beginTime != null">
+                and order_time = #{beginTime}
+            </if>
+            <if test="endTime != null">
+                and order_time = #{endTime}
+            </if>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+        </where>
+    </select>
+
 </mapper>
