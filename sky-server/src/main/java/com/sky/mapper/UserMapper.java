@@ -31,4 +31,7 @@ public interface UserMapper {
 
     @Select("select * from dish where category_id = #{categoryId}")
     List<DishVO> listById(Long categoryId);
+
+    @Select("select * from user where id = #{userId}")
+    User getById(Long userId);
 }
