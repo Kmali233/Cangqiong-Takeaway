@@ -4,6 +4,7 @@ import com.sky.dto.*;
 import com.sky.entity.Orders;
 import com.sky.result.PageResult;
 import com.sky.vo.OrderPaymentVO;
+import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
 import org.springframework.stereotype.Service;
@@ -68,4 +69,34 @@ public interface OrderService {
      * @return
      */
     PageResult ordersSearch(OrdersPageQueryDTO ordersPageQueryDTO);
+
+    /**
+     * 确认订单
+     * @param ordersConfirmDTO
+     */
+    void confirmById(OrdersConfirmDTO ordersConfirmDTO);
+
+    /**
+     * 各个状态的订单数量统计
+     * @return
+     */
+    OrderStatisticsVO statistics();
+
+    /**
+     * 拒单
+     * @param ordersRejectionDTO
+     */
+    void rejectionById(OrdersRejectionDTO ordersRejectionDTO) throws Exception;
+
+    /**
+     * 派单
+     * @param id
+     */
+    void deliveryById(Long id);
+
+    /**
+     * 完成订单
+     * @param id
+     */
+    void completeById(Long id);
 }

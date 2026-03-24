@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
+import com.sky.constant.StatusConstant;
 import com.sky.context.BaseContext;
 import com.sky.dto.*;
 import com.sky.entity.*;
@@ -11,10 +12,12 @@ import com.sky.exception.AddressBookBusinessException;
 import com.sky.exception.OrderBusinessException;
 import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.mapper.*;
+import com.sky.properties.WeChatProperties;
 import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
+import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +47,8 @@ public class OrderServiceImpl implements OrderService {
     private UserMapper userMapper;
     @Autowired
     private WeChatPayUtil weChatPayUtil;
+    @Autowired
+    private WeChatProperties weChatProperties;
 
     /**
      * 用户下单
@@ -209,8 +214,10 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public void cancel(OrdersCancelDTO cancelDTO) {
-        orderMapper.deleteById(cancelDTO.getId());
-        orderDetailMapper.deleteById(cancelDTO.getId());
+        orderMapper.cancelById(cancelDTO.getId());
+        Orders order = orderMapper.getOrderByID(cancelDTO.getId());
+        order.setRejectionReason(cancelDTO.getCancelReason());
+        orderMapper.update(order);
     }
 
     @Override
@@ -270,6 +277,74 @@ public class OrderServiceImpl implements OrderService {
         }
 
         return new PageResult(page.getTotal(), list);
+    }
+
+    @Override
+    @Transactional
+    public void confirmById(OrdersConfirmDTO ordersConfirmDTO) {
+        Long id = ordersConfirmDTO.getId();
+        orderMapper.confirmById(id);
+    }
+
+    @Override
+    public OrderStatisticsVO statistics() {
+
+        OrderStatisticsVO orderStatisticsVO = new OrderStatisticsVO();
+        // 拿到待派送数量
+        Integer confirmed = orderMapper.confirmedcount(Orders.CONFIRMED);
+        // 拿到派送中数量
+        Integer deliveryInProgress = orderMapper.confirmedcount(Orders.DELIVERY_IN_PROGRESS);
+        // 拿到待接单数量
+        Integer toBeConfirmed = orderMapper.confirmedcount(Orders.TO_BE_CONFIRMED);
+
+        orderStatisticsVO.setConfirmed(confirmed);
+        orderStatisticsVO.setDeliveryInProgress(deliveryInProgress);
+        orderStatisticsVO.setToBeConfirmed(toBeConfirmed);
+
+        return orderStatisticsVO;
+    }
+
+    @Override
+    @Transactional
+    public void rejectionById(OrdersRejectionDTO ordersRejectionDTO) throws Exception {
+        // 根据id查询订单
+        Orders ordersDB = orderMapper.getOrderByID(ordersRejectionDTO.getId());
+        // 根据id查询订单状态
+        Integer state = orderMapper.stateByID(ordersRejectionDTO.getId());
+        // 订单只有存在且状态为2（待接单）才可以拒单
+        if (state != Orders.TO_BE_CONFIRMED){
+            throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
+        }
+
+        //支付状态
+        Integer payStatus = orderMapper.payStatusByID(ordersRejectionDTO.getId());
+        if(payStatus == StatusConstant.ENABLE){
+            // 退款
+            String refund = weChatPayUtil.refund(  // 退款金额
+                    ordersDB.getNumber(),
+                    ordersDB.getNumber(),
+                    new BigDecimal(0.01),
+                    new BigDecimal(0.01));
+            log.info("申请退款：{}", refund);
+        }
+
+        // 拒单需要退款，根据订单id更新订单状态、拒单原因、取消时间
+        ordersDB.setStatus(Orders.CANCELLED);
+        ordersDB.setRejectionReason(ordersRejectionDTO.getRejectionReason());
+        ordersDB.setCancelTime(LocalDateTime.now());
+
+        orderMapper.update(ordersDB);
+
+    }
+
+    @Override
+    public void deliveryById(Long id) {
+        orderMapper.deliveryById(id);
+    }
+
+    @Override
+    public void completeById(Long id) {
+        orderMapper.completeById(id);
     }
 
 

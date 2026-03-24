@@ -31,5 +31,5 @@ public interface OrderDetailMapper {
      * @param id
      */
     @Delete("delete from order_detail where order_id = #{id}")
-    void deleteById(Long id);
+    void cancelById(Long id);
 }

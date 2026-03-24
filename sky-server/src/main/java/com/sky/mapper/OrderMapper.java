@@ -5,6 +5,7 @@ import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.entity.Orders;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -46,9 +47,54 @@ public interface OrderMapper {
     Orders getOrderByID(Long id);
 
     /**
-     * 根据id删除/取消订单数据
+     * 根据取消订单数据
      * @param id
      */
-    @Select("delete from orders where id = #{id}")
-    void deleteById(Long id);
+    @Select("update orders set status = 6 where id = #{id}")
+    void cancelById(Long id);
+
+    /**
+     * 确认订单
+     * @param id
+     */
+    @Update("update orders set status = 3 where id = #{id}")
+    void confirmById(Long id);
+
+    /**
+     * 拿到各个状态的数量
+     * @param confirmed
+     * @return
+     */
+    @Select("select count(id) from orders where status = #{confirmed}")
+    Integer confirmedcount(Integer confirmed);
+
+    /**
+     * 根据id查询订单状态
+     * @param id
+     * @return
+     */
+    @Select("select status from orders where id = #{id}")
+    Integer stateByID(Long id);
+
+    /**
+     * 根据id查询订单支付状态
+     * @param id
+     * @return
+     */
+    @Select("select pay_status from orders where id = #{id}")
+    Integer payStatusByID(Long id);
+
+    /**
+     * 派送订单
+     * @param id
+     */
+    @Update("update orders set status = 4 where id = #{id}")
+    void deliveryById(Long id);
+
+    /**
+     * 完成订单
+     * @param id
+     */
+    @Update("update orders set status = 5 where id = #{id}")
+    void completeById(Long id);
 }
