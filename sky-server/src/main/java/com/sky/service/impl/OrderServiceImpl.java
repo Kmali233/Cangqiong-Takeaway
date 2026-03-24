@@ -5,9 +5,7 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
-import com.sky.dto.OrdersPageQueryDTO;
-import com.sky.dto.OrdersPaymentDTO;
-import com.sky.dto.OrdersSubmitDTO;
+import com.sky.dto.*;
 import com.sky.entity.*;
 import com.sky.exception.AddressBookBusinessException;
 import com.sky.exception.OrderBusinessException;
@@ -210,9 +208,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public void cancel(Long id) {
-        orderMapper.deleteById(id);
-        orderDetailMapper.deleteById(id);
+    public void cancel(OrdersCancelDTO cancelDTO) {
+        orderMapper.deleteById(cancelDTO.getId());
+        orderDetailMapper.deleteById(cancelDTO.getId());
     }
 
     @Override
@@ -244,6 +242,34 @@ public class OrderServiceImpl implements OrderService {
         // 新增订单
         orderDetailMapper.insertBatch(newOrderDetailList);
 
+    }
+
+    @Override
+    public PageResult ordersSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
+        // 创建分页条件
+        PageHelper.startPage(ordersPageQueryDTO.getPage(), ordersPageQueryDTO.getPageSize());
+        // 分页查询
+        Page<Orders> page = orderMapper.getOrderlList(ordersPageQueryDTO);
+        List<OrderVO> list = new ArrayList<>();
+        // 创建OrderVO,把订单和订单详情复制给OrderVO
+        for (Orders orders : page) {
+            // 把订单复制给OrderVO
+            OrderVO orderVO = new OrderVO();
+            BeanUtils.copyProperties(orders, orderVO);
+
+            // 拿到订单详情的String格式(***)
+            Long id = orders.getId();
+            List<OrderDetail> orderDetailList = orderDetailMapper.getOrderDetailList(id);
+            String orderDetailListStr = "";
+            for (OrderDetail orderDetail : orderDetailList){
+                orderDetailListStr += orderDetail.getName() + "*" + orderDetail.getNumber() + "份,";
+            }
+
+            orderVO.setOrderDishes(orderDetailListStr);
+            list.add(orderVO);
+        }
+
+        return new PageResult(page.getTotal(), list);
     }
 
 

@@ -31,7 +31,7 @@ public interface OrderMapper {
     void update(Orders orders);
 
     /**
-     * 订单信息
+     * 分页查询订单信息
      * @param ordersPageQueryDTO
      * @return
      */
