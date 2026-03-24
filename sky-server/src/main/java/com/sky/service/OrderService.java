@@ -51,4 +51,10 @@ public interface OrderService {
      * @return
      */
     OrderVO orderDetail(Long id);
+
+    /**
+     * 取消订单
+     * @param id
+     */
+    void cancel(Long id);
 }

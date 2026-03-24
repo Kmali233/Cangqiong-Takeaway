@@ -2,6 +2,7 @@ package com.sky.mapper;
 
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.entity.OrderDetail;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
@@ -24,4 +25,11 @@ public interface OrderDetailMapper {
      */
     @Select("select * from order_detail where order_id = #{orderid}")
     List<OrderDetail> getOrderDetailList(Long orderid);
+
+    /**
+     * 根据id删除订单数据
+     * @param id
+     */
+    @Delete("delete from order_detail where order_id = #{id}")
+    void deleteById(Long id);
 }

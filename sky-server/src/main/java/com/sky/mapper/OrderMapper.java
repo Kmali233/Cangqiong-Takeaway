@@ -44,4 +44,11 @@ public interface OrderMapper {
      */
     @Select("select * from orders where id = #{id}")
     Orders getOrderByID(Long id);
+
+    /**
+     * 根据id删除/取消订单数据
+     * @param id
+     */
+    @Select("delete from orders where id = #{id}")
+    void deleteById(Long id);
 }

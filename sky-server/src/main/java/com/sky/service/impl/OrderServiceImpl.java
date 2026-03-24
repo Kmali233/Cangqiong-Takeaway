@@ -207,4 +207,11 @@ public class OrderServiceImpl implements OrderService {
         return orderVO;
     }
 
+    @Override
+    @Transactional
+    public void cancel(Long id) {
+        orderMapper.deleteById(id);
+        orderDetailMapper.deleteById(id);
+    }
+
 }
