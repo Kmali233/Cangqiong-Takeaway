@@ -49,6 +49,7 @@ public class OrderServiceImpl implements OrderService {
 
     /**
      * 用户下单
+     *
      * @param ordersSubmit
      * @return
      */
@@ -62,11 +63,11 @@ public class OrderServiceImpl implements OrderService {
         Long userId = BaseContext.getCurrentId();
         List<ShoppingCart> carts = shoppingCartMapper.list(userId);
 
-        if (addressbook == null){
+        if (addressbook == null) {
             // 如果为空，直接抛出
             throw new AddressBookBusinessException(MessageConstant.ADDRESS_BOOK_IS_NULL);
         }
-        if (carts == null || carts.size() == 0){
+        if (carts == null || carts.size() == 0) {
             throw new ShoppingCartBusinessException(MessageConstant.SHOPPING_CART_IS_NULL);
         }
 
@@ -86,7 +87,7 @@ public class OrderServiceImpl implements OrderService {
 
         //3. 向订单明细表插入n条数据
         List<OrderDetail> orderDetailList = new ArrayList<>();
-        for (ShoppingCart cart : carts){
+        for (ShoppingCart cart : carts) {
             OrderDetail orderDetail = new OrderDetail();
             BeanUtils.copyProperties(cart, orderDetail);
             orderDetail.setOrderId(orders.getId());
@@ -178,7 +179,7 @@ public class OrderServiceImpl implements OrderService {
         List<OrderVO> list = new ArrayList<>();
 
 
-        for (Orders orders : pagelist){
+        for (Orders orders : pagelist) {
             // 拿到订单详情
             Long orderid = orders.getId();
             List<OrderDetail> orderDetailList = orderDetailMapper.getOrderDetailList(orderid);
@@ -213,5 +214,37 @@ public class OrderServiceImpl implements OrderService {
         orderMapper.deleteById(id);
         orderDetailMapper.deleteById(id);
     }
+
+    @Override
+    @Transactional
+    public void repetition(Long id) {
+        // 一、新增订单
+
+        // 拿到之前订单
+        Orders orderByID = orderMapper.getOrderByID(id);
+        //复制一份
+        Orders newOrder = new Orders();
+        newOrder.setId(null);
+        newOrder.setOrderTime(LocalDateTime.now());
+        newOrder.setPayStatus(Orders.UN_PAID);
+        BeanUtils.copyProperties(orderByID, newOrder);
+        // 新增订单
+        orderMapper.insert(newOrder);
+
+        // 二、新增订单菜品
+        // 拿到之前订单
+        List<OrderDetail> orderDetailList = orderDetailMapper.getOrderDetailList(id);
+        //复制一份
+        List<OrderDetail> newOrderDetailList = new ArrayList<>();
+        for (OrderDetail orderDetail : orderDetailList) {
+            orderDetail.setId(null);
+            orderDetail.setOrderId(newOrder.getId());
+            newOrderDetailList.add(orderDetail);
+        }
+        // 新增订单
+        orderDetailMapper.insertBatch(newOrderDetailList);
+
+    }
+
 
 }
