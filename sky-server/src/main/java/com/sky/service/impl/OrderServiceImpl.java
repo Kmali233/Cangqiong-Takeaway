@@ -193,4 +193,18 @@ public class OrderServiceImpl implements OrderService {
         return new PageResult(pagelist.getTotal(), list);
     }
 
+    @Override
+    public OrderVO orderDetail(Long id) {
+
+        // 拿到订单
+        Orders orders = orderMapper.getOrderByID(id);
+        OrderVO orderVO = new OrderVO();
+        BeanUtils.copyProperties(orders, orderVO);
+        // 拿到订单详情
+        List<OrderDetail> orderDetailList = orderDetailMapper.getOrderDetailList(id);
+        orderVO.setOrderDetailList(orderDetailList);
+
+        return orderVO;
+    }
+
 }

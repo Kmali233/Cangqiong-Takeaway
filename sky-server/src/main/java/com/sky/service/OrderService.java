@@ -7,6 +7,7 @@ import com.sky.entity.Orders;
 import com.sky.result.PageResult;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.OrderVO;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -35,5 +36,19 @@ public interface OrderService {
      */
     void paySuccess(String outTradeNo);
 
+    /**
+     * 历史订单查询
+     * @param page
+     * @param pageSize
+     * @param status
+     * @return
+     */
     PageResult historyOrders(Integer page , Integer pageSize , Integer status);
+
+    /**
+     * 订单详情
+     * @param id
+     * @return
+     */
+    OrderVO orderDetail(Long id);
 }
