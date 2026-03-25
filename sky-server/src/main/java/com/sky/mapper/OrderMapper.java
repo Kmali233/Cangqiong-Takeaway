@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Mapper
@@ -97,4 +98,12 @@ public interface OrderMapper {
      */
     @Update("update orders set status = 5 where id = #{id}")
     void completeById(Long id);
+
+    /**
+     * 获取指定时间之前状态为1的订单
+     * @param time
+     * @return
+     */
+    @Select("select * from orders where status = 1 and order_time < #{time}")
+    List<Orders> getByStatusAndOrderTimeLT(LocalDateTime time);
 }
