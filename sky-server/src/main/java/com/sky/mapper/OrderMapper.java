@@ -7,8 +7,10 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface OrderMapper {
@@ -106,4 +108,11 @@ public interface OrderMapper {
      */
     @Select("select * from orders where status = 1 and order_time < #{time}")
     List<Orders> getByStatusAndOrderTimeLT(LocalDateTime time);
+
+    /**
+     * 统计指定时间段的营业额
+     * @param map
+     * @return
+     */
+    Double sumByMap(Map map);
 }
