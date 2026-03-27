@@ -25,8 +25,7 @@ public class OrderTask {
     /**
      * 处理超时订单的方法
      */
-//    @Scheduled(cron = "0 0/1 * * * ? ") //每分钟触发一次
-    @Scheduled(cron = "0/5 0/1 * * * ? ")
+    @Scheduled(cron = "0 0/1 * * * ? ") //每分钟触发一次
     public void processTimeoutOrder(){
         System.out.println("处理超时订单");
         log.info("处理超时订单");
@@ -47,8 +46,7 @@ public class OrderTask {
     /**
      * 处理一直处于派送中状态的订单
      */
-//    @Scheduled(cron = "0 0 1 * * ? ") //每天凌晨1点触发一次
-    @Scheduled(cron = "0/5 0/1 * * * ? ")
+    @Scheduled(cron = "0 0 1 * * ? ") //每天凌晨1点触发一次
     public void processDeliveryOrder(){
         System.out.println("处理处于派送中状态的订单");
         log.info("处理处于派送中状态的订单");

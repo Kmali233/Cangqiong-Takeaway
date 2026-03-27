@@ -23,6 +23,7 @@ import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
+import com.sky.websocket.WebSocketServer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +56,8 @@ public class OrderServiceImpl implements OrderService {
     private WeChatPayUtil weChatPayUtil;
     @Autowired
     private WeChatProperties weChatProperties;
+    @Autowired
+    private WebSocketServer webSocketServer;
 
     @Value("${sky.shop.address}")
     private String shopAddress;
@@ -82,7 +85,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
 //        检查客户的收货地址是否超出配送范围
-        checkOutOfRange(shopAddress);
+//        checkOutOfRange(shopAddress);
 
 
         if (carts == null || carts.size() == 0) {
@@ -212,19 +215,41 @@ public class OrderServiceImpl implements OrderService {
         User user = userMapper.getById(userId);
 
         //调用微信支付接口，生成预支付交易单
-        JSONObject jsonObject = weChatPayUtil.pay(
-                ordersPaymentDTO.getOrderNumber(), //商户订单号
-                new BigDecimal(0.01), //支付金额，单位 元
-                "苍穹外卖订单", //商品描述
-                user.getOpenid() //微信用户的openid
-        );
+//        JSONObject jsonObject = weChatPayUtil.pay(
+//                ordersPaymentDTO.getOrderNumber(), //商户订单号
+//                new BigDecimal(0.01), //支付金额，单位 元
+//                "苍穹外卖订单", //商品描述
+//                user.getOpenid() //微信用户的openid
+//        );
 
-        if (jsonObject.getString("code") != null && jsonObject.getString("code").equals("ORDERPAID")) {
-            throw new OrderBusinessException("该订单已支付");
-        }
+        // 临时模拟微信支付返回数据（测试用）
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.put("code", "SUCCESS");
+        jsonObject.put("nonceStr", "test_nonce_str_" + System.currentTimeMillis());
+        jsonObject.put("package", "prepay_id=test_prepay_id_" + System.currentTimeMillis());
+        jsonObject.put("signType", "RSA");
+        jsonObject.put("timeStamp", String.valueOf(System.currentTimeMillis() / 1000));
+        jsonObject.put("paySign", "test_pay_sign");
 
-        OrderPaymentVO vo = jsonObject.toJavaObject(OrderPaymentVO.class);
-        vo.setPackageStr(jsonObject.getString("package"));
+
+//        if (jsonObject.getString("code") != null && jsonObject.getString("code").equals("ORDERPAID")) {
+//            throw new OrderBusinessException("该订单已支付");
+//        }
+//        OrderPaymentVO vo = jsonObject.toJavaObject(OrderPaymentVO.class);
+//        vo.setPackageStr(jsonObject.getString("package"));
+
+
+        // 模拟支付成功，调用支付成功处理逻辑
+        paySuccess(ordersPaymentDTO.getOrderNumber());
+
+        // 返回空的支付参数给前端，让小程序认为支付已完成
+        OrderPaymentVO vo = new OrderPaymentVO();
+        vo.setNonceStr("mock_nonce_str");
+        vo.setPackageStr("mock_package");
+        vo.setSignType("RSA");
+        vo.setTimeStamp(String.valueOf(System.currentTimeMillis() / 1000));
+        vo.setPaySign("mock_pay_sign");
+
 
         return vo;
     }
@@ -248,6 +273,16 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         orderMapper.update(orders);
+
+        //通过websocket向客户端浏览器推送消息 type orderId content
+        Map map = new HashMap();
+        map.put("type",1); // 1表示来单提醒 2表示客户催单
+        map.put("orderId",ordersDB.getId());
+        map.put("content", "订单号：" + outTradeNo);
+
+        String json = JSON.toJSONString(map);
+        webSocketServer.sendToAllClient(json);
+
     }
 
     @Override
@@ -431,6 +466,30 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public void completeById(Long id) {
         orderMapper.completeById(id);
+    }
+
+    /**
+     * 订单催单
+     * @param id
+     */
+    @Override
+    public void reminderById(Long id) {
+        Orders order = orderMapper.getOrderByID(id);
+        // 校验订单是否存在
+        if (order == null) {
+            throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
+        }
+
+        String number = order.getNumber();
+
+        Map map = new HashMap();
+        map.put("type", 2);  //1表示来单提醒 2表示客户催单
+        map.put("orderId", id);
+        map.put("content", "订单号：" + number);
+
+        //通过websocket向客户端浏览器推送消息
+        String jsonString = JSON.toJSONString(map);
+        webSocketServer.sendToAllClient(jsonString);
     }
 
 
