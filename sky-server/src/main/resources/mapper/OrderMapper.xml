@@ -12,8 +12,6 @@
              #{deliveryStatus},#{packAmount}, #{tablewareNumber}, #{tablewareStatus})
     </insert>
 
-
-
     <update id="update" parameterType="com.sky.entity.Orders">
         update orders
         <set>
@@ -84,5 +82,26 @@
             </if>
         </where>
     </select>
+    <select id="countByMap" resultType="java.lang.Integer">
+        select count(id) from orders
+        <where>
+            <if test="begin != null">
+                and order_time &gt;= #{begin}
+            </if>
+            <if test="end != null">
+                and order_time &lt;= #{end}
+            </if>
+        </where>
 
+    </select>
+
+    <select id="newUserCountByMap" resultType="java.lang.Integer">
+        select count(id) from orders
+        where user_id in (
+        select user_id from orders
+        where order_time &gt;= #{begin} and order_time &lt;= #{end}
+        group by user_id
+        having count(1) = 1
+        )
+    </select>
 </mapper>

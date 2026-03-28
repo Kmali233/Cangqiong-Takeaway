@@ -115,4 +115,18 @@ public interface OrderMapper {
      * @return
      */
     Double sumByMap(Map map);
+
+    /**
+     * 统计指定时间段的订单数量
+     * @param map
+     * @return
+     */
+    Integer countByMap(Map map);
+
+    /**
+     * 统计指定时间段的新增用户数量
+     * @param map
+     * @return
+     */
+    Integer newUserCountByMap(Map map);
 }

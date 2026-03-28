@@ -4,12 +4,15 @@ import com.sky.entity.Orders;
 import com.sky.mapper.OrderMapper;
 import com.sky.service.ReportService;
 import com.sky.vo.TurnoverReportVO;
+import com.sky.vo.UserReportVO;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.util.StringUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -43,8 +46,10 @@ public class ReportServiceImpl implements ReportService {
         List<Double> turnoverList = new ArrayList<>();
         for (LocalDate date : dateList) {
             Map map = new HashMap();
-            map.put("begin",begin);
-            map.put("end",date);
+            LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
+            LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
+            map.put("begin",beginTime);
+            map.put("end",endTime);
             map.put("status", Orders.COMPLETED);
 
             Double turnover = orderMapper.sumByMap(map);
@@ -57,4 +62,57 @@ public class ReportServiceImpl implements ReportService {
         return turnoverReportVO;
 
     }
+
+    /**
+     * 用户统计
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public UserReportVO userStatistics(LocalDate begin, LocalDate end) {
+        UserReportVO userReportVO = new UserReportVO();
+
+        // 一、拿到时间列表
+        List<LocalDate> dateList = new ArrayList<>();
+        LocalDate begintime = begin;
+        LocalDate endtime = end;
+
+        dateList.add(begintime);
+        while (!begintime.equals(endtime)) {
+            begintime = begintime.plusDays(1);
+            dateList.add(begintime);
+         }
+        String dateListString = StringUtils.join(dateList, ",");
+        userReportVO.setDateList(dateListString);
+
+        // 二、拿到用户总量列表、拿到新增用户列表
+        List<Integer> totalUserList = new ArrayList<>();
+        List<Integer> newUserList = new ArrayList<>();
+        for (LocalDate date : dateList){
+            Map map = new HashMap();
+            LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
+            LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
+            map.put("end",endTime);
+            map.put("begin",beginTime);
+
+            Integer totalUser = orderMapper.countByMap(map);
+            totalUser = totalUser == null ? 0 : totalUser;
+            totalUserList.add(totalUser);
+
+            Integer newUser = orderMapper.newUserCountByMap(map);
+            newUser = newUser == null ? 0 : newUser;
+            newUserList.add(newUser);
+        }
+        String totalUserListString = StringUtils.join(totalUserList, ",");
+        userReportVO.setTotalUserList(totalUserListString);
+
+        String newUserListString = StringUtils.join(newUserList, ",");
+        userReportVO.setNewUserList(newUserListString);
+
+        return userReportVO;
+
+    }
+
+
 }
