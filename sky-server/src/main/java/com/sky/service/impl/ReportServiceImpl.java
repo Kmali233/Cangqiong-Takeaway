@@ -1,9 +1,13 @@
 package com.sky.service.impl;
 
+import com.sky.dto.GoodsSalesDTO;
+import com.sky.entity.OrderDetail;
 import com.sky.entity.Orders;
+import com.sky.mapper.OrderDetailMapper;
 import com.sky.mapper.OrderMapper;
 import com.sky.service.ReportService;
 import com.sky.vo.OrderReportVO;
+import com.sky.vo.SalesTop10ReportVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 import org.apache.commons.lang3.StringUtils;
@@ -18,12 +22,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ReportServiceImpl implements ReportService {
 
     @Autowired
     private OrderMapper orderMapper;
+    @Autowired
+    private OrderDetailMapper orderDetailMapper;
 
     @Override
     public TurnoverReportVO turnoverStatistics(LocalDate begin, LocalDate end) {
@@ -186,6 +193,41 @@ public class ReportServiceImpl implements ReportService {
         orderReportVO.setOrderCompletionRate(orderCompletionRate);
 
         return orderReportVO;
+    }
+
+    /**
+     * 销量排名
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public SalesTop10ReportVO top10(LocalDate begin, LocalDate end) {
+        SalesTop10ReportVO salesTop10ReportVO = new SalesTop10ReportVO();
+
+        // 一、获取名字列表
+        LocalDateTime beginTime = LocalDateTime.of(begin, LocalTime.MIN);
+        LocalDateTime endTime = LocalDateTime.of(begin, LocalTime.MAX);
+
+        List<GoodsSalesDTO> salesTop10 = orderMapper.getSalesTop10(beginTime,endTime);
+        /*
+        使用 Stream API 对 salesTop10 集合进行转换:
+        stream(): 将集合转为流
+        map(GoodsSalesDTO::getName): 提取每个 GoodsSalesDTO 对象的 name 属性
+        collect(Collectors.toList()): 将结果收集为新的 List<String> 集合
+        功能: 从销量排行榜中提取所有菜品名称，组成一个新的列表。
+         */
+        List<String> names = salesTop10.stream().map(GoodsSalesDTO::getName).collect(Collectors.toList());
+
+        String nameListString = StringUtils.join(names, ",");
+        salesTop10ReportVO.setNameList(nameListString);
+
+        // 二、获取销量列表
+        List<Integer> numbers = salesTop10.stream().map(GoodsSalesDTO::getNumber).collect(Collectors.toList());
+        String numberList = StringUtils.join(numbers, ",");
+        salesTop10ReportVO.setNumberList(numberList);
+
+        return salesTop10ReportVO;
     }
 
 
