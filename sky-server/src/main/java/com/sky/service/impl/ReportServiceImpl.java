@@ -3,6 +3,7 @@ package com.sky.service.impl;
 import com.sky.entity.Orders;
 import com.sky.mapper.OrderMapper;
 import com.sky.service.ReportService;
+import com.sky.vo.OrderReportVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 import org.apache.commons.lang3.StringUtils;
@@ -112,6 +113,79 @@ public class ReportServiceImpl implements ReportService {
 
         return userReportVO;
 
+    }
+
+    /**
+     * 订单统计
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public OrderReportVO ordersStatistics(LocalDate begin, LocalDate end) {
+        OrderReportVO orderReportVO = new OrderReportVO();
+
+        // 一、拿到时间列表
+        List<LocalDate> dateList = new ArrayList<>();
+        LocalDate begintime = begin;
+        LocalDate endtime = end;
+
+        dateList.add(begintime);
+        while (!begintime.equals(endtime)) {
+            begintime = begintime.plusDays(1);
+            dateList.add(begintime);
+        }
+        String dateListString = StringUtils.join(dateList, ",");
+        orderReportVO.setDateList(dateListString);
+
+        // 二、拿到订单总数、每日订数
+        List<Integer> orderDayCountList = new ArrayList<>();  // 每日订数
+        Integer totalOrderCount = 0;  // 订单总数
+        for (LocalDate date : dateList) {
+            LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
+            LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
+            Map map = new HashMap();
+            map.put("begin",beginTime);
+            map.put("end",endTime);
+            Integer orderCount = orderMapper.countByMap(map);
+            orderCount = orderCount == null ? 0 : orderCount;
+            // 拿到每日订数
+            orderDayCountList.add(orderCount);
+            totalOrderCount = totalOrderCount + orderCount;
+
+        }
+        String orderDayCount = StringUtils.join(orderDayCountList, ",");
+
+        orderReportVO.setTotalOrderCount(totalOrderCount);
+        orderReportVO.setOrderCountList(orderDayCount);
+
+        // 三、拿到有效订单数、每日有效订单数
+        List<Integer> validOrderDayCountList = new ArrayList<>();
+        Integer validOrderCount = 0;
+        for (LocalDate date : dateList) {
+            LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
+            LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
+            Map map = new HashMap();
+            map.put("begin",beginTime);
+            map.put("end",endTime);
+            map.put("status",Orders.COMPLETED);
+            Integer orderCount = orderMapper.validOrderByMap(map);
+            orderCount = orderCount == null ? 0 : orderCount;
+            //每日有效订单数
+            validOrderDayCountList.add(orderCount);
+
+            validOrderCount = validOrderCount + orderCount;
+        }
+        String validOrderDayCount = StringUtils.join(validOrderDayCountList, ",");
+
+        orderReportVO.setValidOrderCount(validOrderCount);
+        orderReportVO.setValidOrderCountList(validOrderDayCount);
+
+        // 四、拿到订单完成率
+        Double orderCompletionRate = validOrderCount.doubleValue() / totalOrderCount;
+        orderReportVO.setOrderCompletionRate(orderCompletionRate);
+
+        return orderReportVO;
     }
 
 

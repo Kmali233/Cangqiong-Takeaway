@@ -129,4 +129,11 @@ public interface OrderMapper {
      * @return
      */
     Integer newUserCountByMap(Map map);
+
+    /**
+     * 统计指定时间段有效订单数量
+     * @param map
+     * @return
+     */
+    Integer validOrderByMap(Map map);
 }
