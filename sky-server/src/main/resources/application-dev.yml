@@ -5,32 +5,32 @@ sky:
     port: 3306
     database: sky_take_out
     username: root
-    password: 1234
+    password: xxx
   alioss:
-    endpoint:
-    access-key: 
-    secret-key: 
-    bucket-name: 
+    endpoint: xxx
+    access-key: xxx
+    secret-key: xxx
+    bucket-name: xxx
 
   redis:
     host: localhost
     port: 6379
-    password: 123456
+    password: xxx
     database: 0
 
   wechat:
-    appid: 
-    secret: 
-    mchid : 
-    mchSerialNo: 
-    privateKeyFilePath: 
-    apiV3Key: 
-    weChatPayCertFilePath:
-    notifyUrl:
-    refundNotifyUrl: 
+    appid: xxx
+    secret: xxx
+    mchid: xxx
+    mchSerialNo: xxx
+    privateKeyFilePath: xxx
+    apiV3Key: xxx
+    weChatPayCertFilePath: xxx
+    notifyUrl: xxx
+    refundNotifyUrl: xxx
+
   shop:
-    address: 北京市海淀区上地十街10号
+    address: xxx
+
   baidu:
-    ak: FIhrP13y2WdeGHZlsevf184q3JZWYAlU     #百度地图的AK
-
-
+    ak: xxx
